@@ -177,7 +177,8 @@ export default function ScanPage() {
       return;
     }
 
-    if (!data?.item) {
+    const foundItem: Item | null = data?.item?.[0] ?? null;
+    if (!foundItem) {
       setScanStatus("not_found");
       setScanMessage("Not found.");
       addRecentScan({
@@ -190,7 +191,6 @@ export default function ScanPage() {
       return;
     }
 
-    const foundItem = data.item as Item;
     if (foundItem.show_id && foundItem.show_id !== activeShowId) {
       setScanStatus("not_found");
       setScanMessage("Not found.");
