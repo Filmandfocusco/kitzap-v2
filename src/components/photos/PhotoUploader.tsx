@@ -6,6 +6,8 @@ import { supabaseClient } from "../../lib/supabase/client";
 
 type PhotoUploaderProps = {
   showId: string;
+  entityType: "items" | "kits";
+  entityId: string;
   onUploaded: (photoPath: string) => void;
   disabled?: boolean;
   className?: string;
@@ -13,10 +15,10 @@ type PhotoUploaderProps = {
   buttonLabel?: string;
 };
 
-const BUCKET_NAME = "kitzap-photos";
-
 export const PhotoUploader = ({
   showId,
+  entityType,
+  entityId,
   onUploaded,
   disabled = false,
   className,
@@ -27,29 +29,50 @@ export const PhotoUploader = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleUpload = async (file: File) => {
-    const extension = file.name.split(".").pop() ?? "jpg";
-    const filename = `${crypto.randomUUID()}.${extension}`;
-    const path = `${showId}/${filename}`;
-
     setUploading(true);
     setErrorMessage(null);
 
-    const { data, error } = await supabaseClient.storage
-      .from(BUCKET_NAME)
-      .upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
+    const { data } = await supabaseClient.auth.getSession();
+    const token = data.session?.access_token;
 
-    setUploading(false);
-
-    if (error) {
-      setErrorMessage(error.message);
+    if (!token) {
+      setUploading(false);
+      setErrorMessage("Missing session.");
       return;
     }
 
-    if (data?.path) {
-      onUploaded(data.path);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("showId", showId);
+    formData.append("entityType", entityType);
+    formData.append("entityId", entityId);
+
+    const response = await fetch("/api/photos/upload", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    setUploading(false);
+
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => null)) as
+        | { error?: string }
+        | null;
+      setErrorMessage(payload?.error ?? "Unable to upload photo.");
+      return;
+    }
+
+    const payload = (await response.json().catch(() => null)) as
+      | { path?: string }
+      | null;
+
+    if (payload?.path) {
+      onUploaded(payload.path);
+    } else {
+      setErrorMessage("Unable to upload photo.");
     }
   };
 
