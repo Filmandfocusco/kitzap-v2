@@ -89,7 +89,7 @@ export default function ItemsPage() {
           .order("created_at", { ascending: true }),
         supabaseClient
           .from("items")
-          .select(
+          .select<Item>(
             "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
           )
           .returns<Item[]>()
@@ -144,7 +144,7 @@ export default function ItemsPage() {
         quantity: quantityValue,
         status: newStatus,
       })
-      .select(
+      .select<Item>(
         "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
       )
       .returns<Item>()
