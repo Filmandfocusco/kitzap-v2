@@ -174,6 +174,24 @@ export default function ItemsPage() {
       return;
     }
 
+    const { data: itemRecord, error: itemError } = await supabaseClient
+      .from("items")
+      .select("id")
+      .eq("id", itemId)
+      .eq("show_id", activeShowId)
+      .maybeSingle();
+
+    if (itemError || !itemRecord) {
+      setBarcodeMessages((prev) => ({
+        ...prev,
+        [itemId]: {
+          tone: "error",
+          text: "Unable to verify item belongs to the active show.",
+        },
+      }));
+      return;
+    }
+
     const { error } = await supabaseClient
       .from("item_barcodes")
       .insert({

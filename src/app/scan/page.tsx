@@ -18,6 +18,7 @@ type Item = {
   status: string;
   photo_path: string | null;
   kit_id: string | null;
+  show_id?: string;
   kit?: Kit | null;
 };
 
@@ -190,6 +191,18 @@ export default function ScanPage() {
     }
 
     const foundItem = data.item as Item;
+    if (foundItem.show_id && foundItem.show_id !== activeShowId) {
+      setScanStatus("not_found");
+      setScanMessage("Not found.");
+      addRecentScan({
+        id: scanId,
+        code,
+        found: false,
+      });
+      setScanValue("");
+      focusInput();
+      return;
+    }
     setCurrentItem(foundItem);
     setScanStatus("found");
     setScanMessage(null);
@@ -238,7 +251,9 @@ export default function ScanPage() {
         quantity: quantityValue,
         status: "IN",
       })
-      .select("id, name, quantity, status, photo_path, kit_id, kit:kits(id, name)")
+      .select(
+        "id, name, quantity, status, photo_path, kit_id, show_id, kit:kits(id, name)",
+      )
       .single();
 
     if (error || !data) {
@@ -278,7 +293,11 @@ export default function ScanPage() {
   };
 
   const handleAction = async (action: ActionOption) => {
-    if (!currentItem) {
+    if (!currentItem || !activeShowId) {
+      return;
+    }
+
+    if (currentItem.show_id && currentItem.show_id !== activeShowId) {
       return;
     }
 
@@ -303,7 +322,8 @@ export default function ScanPage() {
       .update({
         status: action.status,
       })
-      .eq("id", currentItem.id);
+      .eq("id", currentItem.id)
+      .eq("show_id", activeShowId);
 
     if (itemError) {
       setActionStatus("error");
