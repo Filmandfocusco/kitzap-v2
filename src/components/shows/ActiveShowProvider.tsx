@@ -10,6 +10,11 @@ import {
   type ReactNode,
 } from "react";
 
+import {
+  readActiveShowIdCookie,
+  writeActiveShowIdCookie,
+} from "../../lib/shows/activeShowCookie";
+
 type ActiveShowContextValue = {
   activeShowId: string | null;
   setActiveShowId: (showId: string | null) => void;
@@ -19,41 +24,11 @@ const ActiveShowContext = createContext<ActiveShowContextValue | undefined>(
   undefined,
 );
 
-const ACTIVE_SHOW_COOKIE = "active_show_id";
-const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
-
-const readCookieValue = (name: string) => {
-  if (typeof document === "undefined") {
-    return null;
-  }
-
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith(`${name}=`));
-
-  return cookie ? decodeURIComponent(cookie.split("=")[1]) : null;
-};
-
-const writeCookieValue = (name: string, value: string | null) => {
-  if (typeof document === "undefined") {
-    return;
-  }
-
-  if (!value) {
-    document.cookie = `${name}=; path=/; max-age=0`;
-    return;
-  }
-
-  document.cookie = `${name}=${encodeURIComponent(
-    value,
-  )}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}`;
-};
-
 export const ActiveShowProvider = ({ children }: { children: ReactNode }) => {
   const [activeShowId, setActiveShowIdState] = useState<string | null>(null);
 
   useEffect(() => {
-    const initialShowId = readCookieValue(ACTIVE_SHOW_COOKIE);
+    const initialShowId = readActiveShowIdCookie();
     if (initialShowId) {
       setActiveShowIdState(initialShowId);
     }
@@ -61,7 +36,7 @@ export const ActiveShowProvider = ({ children }: { children: ReactNode }) => {
 
   const setActiveShowId = useCallback((showId: string | null) => {
     setActiveShowIdState(showId);
-    writeCookieValue(ACTIVE_SHOW_COOKIE, showId);
+    writeActiveShowIdCookie(showId);
   }, []);
 
   const value = useMemo(

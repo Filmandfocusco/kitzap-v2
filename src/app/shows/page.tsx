@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { supabaseClient } from "../../lib/supabase/client";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
@@ -20,10 +21,9 @@ type MembershipRow = {
 
 export default function ShowsPage() {
   const { activeShowId, setActiveShowId } = useActiveShow();
+  const router = useRouter();
   const [shows, setShows] = useState<Show[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error" | "signed-out">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     let isActive = true;
@@ -32,7 +32,7 @@ export default function ShowsPage() {
       const { data: sessionData } = await supabaseClient.auth.getSession();
       if (!sessionData.session) {
         if (isActive) {
-          setStatus("signed-out");
+          router.replace("/login");
         }
         return;
       }
@@ -67,15 +67,6 @@ export default function ShowsPage() {
       isActive = false;
     };
   }, []);
-
-  if (status === "signed-out") {
-    return (
-      <section className="card">
-        <h1>Shows</h1>
-        <p>Sign in to view your shows.</p>
-      </section>
-    );
-  }
 
   if (status === "error") {
     return (
