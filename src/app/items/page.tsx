@@ -83,7 +83,8 @@ export default function ItemsPage() {
       const [kitsResponse, itemsResponse] = await Promise.all([
         supabaseClient
           .from("kits")
-          .select<Kit>("id, name")
+          .select("id, name")
+          .returns<Kit[]>()
           .eq("show_id", activeShowId)
           .order("created_at", { ascending: true }),
         supabaseClient
@@ -91,6 +92,7 @@ export default function ItemsPage() {
           .select<Item>(
             "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
           )
+          .returns<Item[]>()
           .eq("show_id", activeShowId)
           .order("created_at", { ascending: true }),
       ]);
@@ -145,6 +147,7 @@ export default function ItemsPage() {
       .select<Item>(
         "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
       )
+      .returns<Item>()
       .single();
 
     if (error || !data) {
