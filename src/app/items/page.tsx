@@ -21,7 +21,7 @@ type Item = {
   photo_path: string | null;
   kit_id: string | null;
   created_at: string;
-  kit?: Kit | null;
+  kit: Kit[] | null;
 };
 
 type BarcodeMessage = { tone: "error" | "success"; text: string };
@@ -84,6 +84,7 @@ export default function ItemsPage() {
         supabaseClient
           .from("kits")
           .select("id, name")
+          .returns<Kit[]>()
           .eq("show_id", activeShowId)
           .order("created_at", { ascending: true }),
         supabaseClient
@@ -91,6 +92,7 @@ export default function ItemsPage() {
           .select(
             "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
           )
+          .returns<Item[]>()
           .eq("show_id", activeShowId)
           .order("created_at", { ascending: true }),
       ]);
@@ -103,8 +105,8 @@ export default function ItemsPage() {
       }
 
       if (isActive) {
-        setKits((kitsResponse.data as Kit[]) ?? []);
-        setItems((itemsResponse.data as Item[]) ?? []);
+        setKits(kitsResponse.data ?? []);
+        setItems(itemsResponse.data ?? []);
         setStatus("ready");
       }
     };
@@ -145,6 +147,7 @@ export default function ItemsPage() {
       .select(
         "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
       )
+      .returns<Item>()
       .single();
 
     if (error || !data) {
@@ -153,7 +156,7 @@ export default function ItemsPage() {
       return;
     }
 
-    setItems((prev) => [...prev, data as Item]);
+    setItems((prev) => [...prev, data]);
     setNewName("");
     setNewKitId("");
     setNewQuantity("1");
@@ -361,7 +364,7 @@ export default function ItemsPage() {
               <ul className="space-y-4">
                 {filteredItems.map((item) => {
                   const kitName =
-                    item.kit?.name ||
+                    item.kit?.[0]?.name ||
                     kits.find((kit) => kit.id === item.kit_id)?.name ||
                     "Unassigned";
                   const message = barcodeMessages[item.id];
