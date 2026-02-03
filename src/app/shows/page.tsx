@@ -13,10 +13,10 @@ type Show = {
 
 type MembershipRow = {
   show_id: string;
-  shows?: {
+  shows: {
     id: string;
     name: string;
-  } | null;
+  }[] | null;
 };
 
 export default function ShowsPage() {
@@ -50,10 +50,13 @@ export default function ShowsPage() {
       }
 
       const mappedShows =
-        data?.map((row: MembershipRow) => ({
-          id: row.show_id ?? row.shows?.id ?? "",
-          name: row.shows?.name ?? "Untitled Show",
-        })) ?? [];
+        data?.map((row) => {
+          const show = row.shows?.[0];
+          return {
+            id: row.show_id ?? show?.id ?? "",
+            name: show?.name ?? "Untitled Show",
+          };
+        }) ?? [];
 
       if (isActive) {
         setShows(mappedShows.filter((show) => show.id));
