@@ -13,7 +13,11 @@ export const AuthGuard = () => {
     let isMounted = true;
 
     const checkSession = async () => {
-      if (pathname === "/login") {
+      if (pathname === "/login" || pathname === "/signup") {
+        return;
+      }
+
+      if (!supabaseClient) {
         return;
       }
 
