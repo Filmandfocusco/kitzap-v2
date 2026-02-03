@@ -84,7 +84,6 @@ export default function ItemsPage() {
         supabaseClient
           .from("kits")
           .select("id, name")
-          .returns<Kit[]>()
           .eq("show_id", activeShowId)
           .order("created_at", { ascending: true }),
         supabaseClient
@@ -105,7 +104,7 @@ export default function ItemsPage() {
       }
 
       if (isActive) {
-        setKits(kitsResponse.data ?? []);
+        setKits((kitsResponse.data ?? []) as Kit[]);
         setItems(itemsResponse.data ?? []);
         setStatus("ready");
       }
