@@ -19,7 +19,7 @@ type Item = {
   photo_path: string | null;
   kit_id: string | null;
   show_id?: string;
-  kit?: Kit | null;
+  kit?: Array<{ id: string; name: string }> | null;
 };
 
 type RecentScan = {
@@ -211,7 +211,7 @@ export default function ScanPage() {
       code,
       found: true,
       itemName: foundItem.name,
-      kitName: foundItem.kit?.name ?? "Unassigned",
+      kitName: foundItem.kit?.[0]?.name ?? "Unassigned",
       lastAction: null,
     });
     setScanValue("");
@@ -286,7 +286,7 @@ export default function ScanPage() {
       updateRecentScan(currentScanId, {
         found: true,
         itemName: data.name,
-        kitName: data.kit?.name ?? "Unassigned",
+        kitName: data.kit?.[0]?.name ?? "Unassigned",
       });
     }
     focusInput();
@@ -484,7 +484,7 @@ export default function ScanPage() {
                   </h2>
                   <div className="mt-1 text-sm text-gray-600">
                     <span className="font-medium">Kit:</span>{" "}
-                    {currentItem.kit?.name ?? "Unassigned"}
+                    {currentItem.kit?.[0]?.name ?? "Unassigned"}
                   </div>
                   <div className="mt-1 text-sm text-gray-600">
                     <span className="font-medium">Quantity:</span> {currentItem.quantity}
