@@ -88,10 +88,9 @@ export default function ItemsPage() {
           .order("created_at", { ascending: true }),
         supabaseClient
           .from("items")
-          .select<Item>(
+          .select(
             "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
           )
-          .returns<Item[]>()
           .eq("show_id", activeShowId)
           .order("created_at", { ascending: true }),
       ]);
@@ -105,7 +104,7 @@ export default function ItemsPage() {
 
       if (isActive) {
         setKits((kitsResponse.data ?? []) as Kit[]);
-        setItems(itemsResponse.data ?? []);
+        setItems((itemsResponse.data ?? []) as Item[]);
         setStatus("ready");
       }
     };
@@ -143,19 +142,20 @@ export default function ItemsPage() {
         quantity: quantityValue,
         status: newStatus,
       })
-      .select<Item>(
+      .select(
         "id, name, description, quantity, status, photo_path, kit_id, created_at, kit:kits(id, name)",
       )
-      .returns<Item>()
       .single();
 
-    if (error || !data) {
+    const createdItem = data as Item | null;
+
+    if (error || !createdItem) {
       setCreateStatus("error");
       setCreateError("Unable to create item right now.");
       return;
     }
 
-    setItems((prev) => [...prev, data]);
+    setItems((prev) => [...prev, createdItem]);
     setNewName("");
     setNewKitId("");
     setNewQuantity("1");
