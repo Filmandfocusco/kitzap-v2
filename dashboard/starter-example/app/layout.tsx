@@ -1,4 +1,5 @@
-import AuthGuard from '@/app/ui/auth-guard';
+import AuthGuard from "@/app/ui/auth-guard";
+import ShowProvider from "@/app/ui/show-provider";
 
 export default function RootLayout({
   children,
@@ -8,7 +9,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AuthGuard>{children}</AuthGuard>
+        <AuthGuard>
+          <ShowProvider>{children}</ShowProvider>
+        </AuthGuard>
       </body>
     </html>
   );
