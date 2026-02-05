@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-
+import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
 import { PhotoUploader } from "../../components/photos/PhotoUploader";
@@ -18,7 +17,6 @@ type Kit = {
 
 export default function KitsPage() {
   const { activeShowId } = useActiveShow();
-  const router = useRouter();
   const [kits, setKits] = useState<Kit[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
@@ -39,14 +37,6 @@ export default function KitsPage() {
     let isActive = true;
 
     const loadKits = async () => {
-      const { data: sessionData } = await supabaseClient.auth.getSession();
-      if (!sessionData.session) {
-        if (isActive) {
-          router.replace("/login");
-        }
-        return;
-      }
-
       if (!activeShowId) {
         if (isActive) {
           setKits([]);
@@ -79,7 +69,7 @@ export default function KitsPage() {
     return () => {
       isActive = false;
     };
-  }, [activeShowId, router]);
+  }, [activeShowId]);
 
   const handleCreateKit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -145,7 +135,8 @@ export default function KitsPage() {
   }
 
   return (
-    <section className="card">
+    <RequireAuth>
+      <section className="card">
       <h1>Kits</h1>
 
       {!activeShowId ? (
@@ -255,6 +246,7 @@ export default function KitsPage() {
           </div>
         </>
       )}
-    </section>
+      </section>
+    </RequireAuth>
   );
 }
