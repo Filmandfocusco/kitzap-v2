@@ -5,6 +5,7 @@ import { SignedImage } from "../../components/photos/SignedImage";
 import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
+import RequireAuth from "../../components/RequireAuth";
 
 type Kit = {
   id: string;
@@ -51,7 +52,7 @@ const resolveMovementLabel = (type: string) =>
 
 const formatTimestamp = (value: string) => new Date(value).toLocaleString();
 
-export default function InsOutsPage() {
+function InsOutsPageContent() {
   const { activeShowId } = useActiveShow();
   const [movements, setMovements] = useState<Movement[]>([]);
   const [kits, setKits] = useState<Kit[]>([]);
@@ -329,6 +330,14 @@ export default function InsOutsPage() {
         </>
       )}
       </section>
+    </RequireAuth>
+  );
+}
+
+export default function InsOutsPage() {
+  return (
+    <RequireAuth>
+      <InsOutsPageContent />
     </RequireAuth>
   );
 }
