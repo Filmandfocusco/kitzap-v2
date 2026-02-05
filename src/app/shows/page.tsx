@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { supabaseClient } from "../../lib/supabase/client";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
+import RequireAuth from "../../components/RequireAuth";
 
 type Show = {
   id: string;
@@ -19,7 +20,7 @@ type MembershipRow = {
   }[] | null;
 };
 
-export default function ShowsPage() {
+function ShowsPageContent() {
   const { activeShowId, setActiveShowId } = useActiveShow();
   const router = useRouter();
   const [shows, setShows] = useState<Show[]>([]);
@@ -108,5 +109,13 @@ export default function ShowsPage() {
         </ul>
       )}
     </section>
+  );
+}
+
+export default function ShowsPage() {
+  return (
+    <RequireAuth>
+      <ShowsPageContent />
+    </RequireAuth>
   );
 }

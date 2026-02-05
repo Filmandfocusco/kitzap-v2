@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { SignedImage } from "../../components/photos/SignedImage";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
+import RequireAuth from "../../components/RequireAuth";
 
 type Kit = {
   id: string;
@@ -52,7 +53,7 @@ const resolveMovementLabel = (type: string) =>
 
 const formatTimestamp = (value: string) => new Date(value).toLocaleString();
 
-export default function InsOutsPage() {
+function InsOutsPageContent() {
   const { activeShowId } = useActiveShow();
   const router = useRouter();
   const [movements, setMovements] = useState<Movement[]>([]);
@@ -346,5 +347,13 @@ export default function InsOutsPage() {
         </>
       )}
     </section>
+  );
+}
+
+export default function InsOutsPage() {
+  return (
+    <RequireAuth>
+      <InsOutsPageContent />
+    </RequireAuth>
   );
 }

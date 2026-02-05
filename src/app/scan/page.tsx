@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SignedImage } from "../../components/photos/SignedImage";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
+import RequireAuth from "../../components/RequireAuth";
 
 type Kit = {
   id: string;
@@ -46,7 +47,7 @@ const ACTIONS: ActionOption[] = [
   { label: "Missing", type: "MISSING", status: "MISSING" },
 ];
 
-export default function ScanPage() {
+function ScanPageContent() {
   const { activeShowId } = useActiveShow();
   const [scanValue, setScanValue] = useState("");
   const [scanStatus, setScanStatus] = useState<
@@ -552,5 +553,13 @@ export default function ScanPage() {
         </div>
       )}
     </section>
+  );
+}
+
+export default function ScanPage() {
+  return (
+    <RequireAuth>
+      <ScanPageContent />
+    </RequireAuth>
   );
 }

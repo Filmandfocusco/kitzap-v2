@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { SignedImage } from "../../components/photos/SignedImage";
 import { supabaseClient } from "../../lib/supabase/client";
+import RequireAuth from "../../components/RequireAuth";
 
 type Kit = {
   id: string;
@@ -26,7 +27,7 @@ type Item = {
 
 type BarcodeMessage = { tone: "error" | "success"; text: string };
 
-export default function ItemsPage() {
+function ItemsPageContent() {
   const { activeShowId } = useActiveShow();
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
@@ -455,5 +456,13 @@ export default function ItemsPage() {
         </>
       )}
     </section>
+  );
+}
+
+export default function ItemsPage() {
+  return (
+    <RequireAuth>
+      <ItemsPageContent />
+    </RequireAuth>
   );
 }
