@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-
 import { supabaseClient } from "../../lib/supabase/client";
+import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import RequireAuth from "../../components/RequireAuth";
 
@@ -22,7 +21,6 @@ type MembershipRow = {
 
 function ShowsPageContent() {
   const { activeShowId, setActiveShowId } = useActiveShow();
-  const router = useRouter();
   const [shows, setShows] = useState<Show[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
@@ -31,17 +29,15 @@ function ShowsPageContent() {
 
     const loadShows = async () => {
       const { data: sessionData } = await supabaseClient.auth.getSession();
-      if (!sessionData.session) {
-        if (isActive) {
-          router.replace("/login");
-        }
+      const userId = sessionData.session?.user.id;
+      if (!userId) {
         return;
       }
 
       const { data, error } = await supabaseClient
         .from("show_members")
         .select("show_id, shows(id, name)")
-        .eq("user_id", sessionData.session.user.id);
+        .eq("user_id", userId);
 
       if (error) {
         if (isActive) {
@@ -82,7 +78,8 @@ function ShowsPageContent() {
   }
 
   return (
-    <section className="card">
+    <RequireAuth>
+      <section className="card">
       <h1>Shows</h1>
       {status === "loading" ? (
         <p>Loading shows...</p>
@@ -108,7 +105,8 @@ function ShowsPageContent() {
           )}
         </ul>
       )}
-    </section>
+      </section>
+    </RequireAuth>
   );
 }
 

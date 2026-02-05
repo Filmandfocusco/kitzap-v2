@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import AppNav from "../components/AppNav";
+import { AppNav } from "../components/AppNav";
 import { ActiveShowProvider } from "../components/shows/ActiveShowProvider";
 import { ShowBootstrapper } from "../components/shows/ShowBootstrapper";
 import "./globals.css";
