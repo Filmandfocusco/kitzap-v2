@@ -13,21 +13,12 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
-  const isSupabaseReady = Boolean(supabaseClient);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage("");
     setStatusMessage("");
     setLoading(true);
-
-    if (!supabaseClient) {
-      setErrorMessage(
-        "Supabase is not configured. Check your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY env vars."
-      );
-      setLoading(false);
-      return;
-    }
 
     const { error } = await supabaseClient.auth.signUp({ email, password });
 
@@ -81,7 +72,7 @@ export default function SignupPage() {
             <div className="auth-message success">{statusMessage}</div>
           ) : null}
 
-          <button disabled={loading || !isSupabaseReady} type="submit">
+          <button disabled={loading} type="submit">
             {loading ? "Creating..." : "Create account"}
           </button>
         </form>
