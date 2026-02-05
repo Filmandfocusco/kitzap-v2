@@ -6,88 +6,84 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { supabaseClient } from "../lib/supabase/client";
 
-export default function AppNav() {
+
+export const AppNav = () => {
   const pathname = usePathname();
   const router = useRouter();
   const [authed, setAuthed] = useState<boolean | null>(null);
 
   useEffect(() => {
-    let alive = true;
+    let mounted = true;
 
     supabaseClient.auth.getSession().then(({ data }) => {
-      if (!alive) return;
+      if (!mounted) {
+        return;
+      }
+
       setAuthed(Boolean(data.session));
     });
 
     const { data: sub } = supabaseClient.auth.onAuthStateChange(
-      (_evt, session) => {
+      (_event, session) => {
         setAuthed(Boolean(session));
       },
     );
 
     return () => {
-      alive = false;
+      mounted = false;
       sub.subscription.unsubscribe();
     };
   }, []);
 
-  async function signOut() {
+  const signOut = async () => {
     await supabaseClient.auth.signOut();
     router.push("/login");
-  }
+  };
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname?.startsWith(href);
-
-  const linkClass = (href: string) =>
-    `px-2 py-1 rounded-lg ${isActive(href) ? "underline" : "hover:underline"}`;
+  const isActive = (href: string) => pathname?.startsWith(href);
 
   return (
     <div className="border-b border-neutral-200">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="text-lg font-semibold">
+        <Link href="/" className="font-semibold">
           Kitzap
         </Link>
 
-        {authed === null ? (
-          <div className="text-sm text-neutral-500">Loading…</div>
-        ) : authed ? (
-          <nav className="flex items-center gap-2 text-sm">
-            <Link className={linkClass("/shows")} href="/shows">
+        {authed === null ? null : authed ? (
+          <div className="flex items-center gap-4 text-sm">
+            <Link className={isActive("/shows") ? "underline" : ""} href="/shows">
               Shows
             </Link>
-            <Link className={linkClass("/scan")} href="/scan">
+            <Link className={isActive("/scan") ? "underline" : ""} href="/scan">
               Scan
             </Link>
-            <Link className={linkClass("/ins-outs")} href="/ins-outs">
+            <Link
+              className={isActive("/ins-outs") ? "underline" : ""}
+              href="/ins-outs"
+            >
               Ins &amp; Outs
             </Link>
-            <Link className={linkClass("/kits")} href="/kits">
+            <Link className={isActive("/kits") ? "underline" : ""} href="/kits">
               Kits
             </Link>
-            <Link className={linkClass("/items")} href="/items">
+            <Link className={isActive("/items") ? "underline" : ""} href="/items">
               Items
             </Link>
-
-            <button
-              onClick={() => void signOut()}
-              className="rounded-lg px-2 py-1 hover:underline"
-              type="button"
-            >
+            <button type="button" onClick={signOut} className="underline">
               Sign out
             </button>
-          </nav>
+          </div>
         ) : (
-          <nav className="flex items-center gap-2 text-sm">
-            <Link className={linkClass("/login")} href="/login">
+          <div className="flex items-center gap-4 text-sm">
+            <Link className={isActive("/login") ? "underline" : ""} href="/login">
               Sign in
             </Link>
-            <Link className={linkClass("/signup")} href="/signup">
+            <Link className={isActive("/signup") ? "underline" : ""} href="/signup">
               Create account
             </Link>
-          </nav>
+          </div>
         )}
       </div>
     </div>
   );
-}
+};

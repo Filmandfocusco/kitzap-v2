@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-
+import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { SignedImage } from "../../components/photos/SignedImage";
 import { supabaseClient } from "../../lib/supabase/client";
@@ -29,7 +28,6 @@ type BarcodeMessage = { tone: "error" | "success"; text: string };
 
 function ItemsPageContent() {
   const { activeShowId } = useActiveShow();
-  const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [kits, setKits] = useState<Kit[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -64,14 +62,6 @@ function ItemsPageContent() {
     let isActive = true;
 
     const loadData = async () => {
-      const { data: sessionData } = await supabaseClient.auth.getSession();
-      if (!sessionData.session) {
-        if (isActive) {
-          router.replace("/login");
-        }
-        return;
-      }
-
       if (!activeShowId) {
         if (isActive) {
           setItems([]);
@@ -115,7 +105,7 @@ function ItemsPageContent() {
     return () => {
       isActive = false;
     };
-  }, [activeShowId, router]);
+  }, [activeShowId]);
 
   const handleCreateItem = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -246,7 +236,8 @@ function ItemsPageContent() {
   }
 
   return (
-    <section className="card">
+    <RequireAuth>
+      <section className="card">
       <h1>Items</h1>
 
       {!activeShowId ? (
@@ -455,7 +446,8 @@ function ItemsPageContent() {
           </div>
         </>
       )}
-    </section>
+      </section>
+    </RequireAuth>
   );
 }
 

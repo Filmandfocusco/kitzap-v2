@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-
 import { SignedImage } from "../../components/photos/SignedImage";
+import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
 import RequireAuth from "../../components/RequireAuth";
@@ -55,7 +54,6 @@ const formatTimestamp = (value: string) => new Date(value).toLocaleString();
 
 function InsOutsPageContent() {
   const { activeShowId } = useActiveShow();
-  const router = useRouter();
   const [movements, setMovements] = useState<Movement[]>([]);
   const [kits, setKits] = useState<Kit[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -79,14 +77,6 @@ function InsOutsPageContent() {
     let isActive = true;
 
     const loadKits = async () => {
-      const { data: sessionData } = await supabaseClient.auth.getSession();
-      if (!sessionData.session) {
-        if (isActive) {
-          router.replace("/login");
-        }
-        return;
-      }
-
       if (!activeShowId) {
         if (isActive) {
           setKits([]);
@@ -117,20 +107,12 @@ function InsOutsPageContent() {
     return () => {
       isActive = false;
     };
-  }, [activeShowId, router]);
+  }, [activeShowId]);
 
   useEffect(() => {
     let isActive = true;
 
     const loadMovements = async () => {
-      const { data: sessionData } = await supabaseClient.auth.getSession();
-      if (!sessionData.session) {
-        if (isActive) {
-          router.replace("/login");
-        }
-        return;
-      }
-
       if (!activeShowId) {
         if (isActive) {
           setMovements([]);
@@ -193,7 +175,7 @@ function InsOutsPageContent() {
     return () => {
       isActive = false;
     };
-  }, [activeShowId, dateRange, kitFilter, movementType, router, searchTerm]);
+  }, [activeShowId, dateRange, kitFilter, movementType, searchTerm]);
 
   if (status === "error") {
     return (
@@ -205,7 +187,8 @@ function InsOutsPageContent() {
   }
 
   return (
-    <section className="card">
+    <RequireAuth>
+      <section className="card">
       <h1>Ins &amp; Outs</h1>
       <p className="text-sm text-gray-600">
         Movement log scoped to the active show.
@@ -346,7 +329,8 @@ function InsOutsPageContent() {
           </div>
         </>
       )}
-    </section>
+      </section>
+    </RequireAuth>
   );
 }
 

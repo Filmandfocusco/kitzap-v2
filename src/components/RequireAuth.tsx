@@ -1,35 +1,43 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { supabaseClient } from "../lib/supabase/client";
 
-export default function RequireAuth({ children }: { children: React.ReactNode }) {
+type RequireAuthProps = {
+  children: ReactNode;
+};
+
+export const RequireAuth = ({ children }: RequireAuthProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    let alive = true;
+    let mounted = true;
 
     supabaseClient.auth.getSession().then(({ data }) => {
-      if (!alive) return;
+      if (!mounted) {
+        return;
+      }
 
       if (!data.session) {
-        const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
-        router.replace(`/login${next}`);
-        return;
+        router.replace("/login");
       }
 
       setReady(true);
     });
 
     return () => {
-      alive = false;
+      mounted = false;
     };
   }, [router, pathname]);
 
-  if (!ready) return null;
+  if (!ready) {
+    return null;
+  }
+
   return <>{children}</>;
-}
+};
