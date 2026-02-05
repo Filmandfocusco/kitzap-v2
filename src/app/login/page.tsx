@@ -1,10 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { supabaseClient } from "../../lib/supabase/client";
+
+function safeNext(next: string | null) {
+  if (!next) return null;
+  if (!next.startsWith("/")) return null;
+  if (next.startsWith("//")) return null;
+  if (next.includes("://")) return null;
+  if (next.startsWith("/\\") || next.startsWith("\\\\")) return null;
+
+  return next;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +22,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    supabaseClient.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace("/shows");
+    });
+  }, [router]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -30,7 +46,11 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/shows");
+    const params = new URLSearchParams(window.location.search);
+    const nextRaw = params.get("next");
+    const next = safeNext(nextRaw);
+
+    router.push(next || "/shows");
   };
 
   return (
