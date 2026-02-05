@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SignedImage } from "../../components/photos/SignedImage";
+import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
 
@@ -341,7 +342,8 @@ export default function ScanPage() {
   };
 
   return (
-    <section className="card" onClick={focusInput}>
+    <RequireAuth>
+      <section className="card" onClick={focusInput}>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Scan</h1>
@@ -551,6 +553,7 @@ export default function ScanPage() {
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </RequireAuth>
   );
 }
