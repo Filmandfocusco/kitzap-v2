@@ -20,7 +20,13 @@ export default function SignupPage() {
     setStatusMessage("");
     setLoading(true);
 
-    const { error } = await supabaseClient.auth.signUp({ email, password });
+    const { error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
 
     setLoading(false);
 
