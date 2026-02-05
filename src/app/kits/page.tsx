@@ -6,6 +6,7 @@ import { useActiveShow } from "../../components/shows/ActiveShowProvider";
 import { supabaseClient } from "../../lib/supabase/client";
 import { PhotoUploader } from "../../components/photos/PhotoUploader";
 import { SignedImage } from "../../components/photos/SignedImage";
+import RequireAuth from "../../components/RequireAuth";
 
 type Kit = {
   id: string;
@@ -15,7 +16,7 @@ type Kit = {
   created_at: string;
 };
 
-export default function KitsPage() {
+function KitsPageContent() {
   const { activeShowId } = useActiveShow();
   const [kits, setKits] = useState<Kit[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -247,6 +248,14 @@ export default function KitsPage() {
         </>
       )}
       </section>
+    </RequireAuth>
+  );
+}
+
+export default function KitsPage() {
+  return (
+    <RequireAuth>
+      <KitsPageContent />
     </RequireAuth>
   );
 }

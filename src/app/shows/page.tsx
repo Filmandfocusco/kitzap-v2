@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabaseClient } from "../../lib/supabase/client";
 import { RequireAuth } from "../../components/RequireAuth";
 import { useActiveShow } from "../../components/shows/ActiveShowProvider";
+import RequireAuth from "../../components/RequireAuth";
 
 type Show = {
   id: string;
@@ -18,7 +19,7 @@ type MembershipRow = {
   }[] | null;
 };
 
-export default function ShowsPage() {
+function ShowsPageContent() {
   const { activeShowId, setActiveShowId } = useActiveShow();
   const [shows, setShows] = useState<Show[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -105,6 +106,14 @@ export default function ShowsPage() {
         </ul>
       )}
       </section>
+    </RequireAuth>
+  );
+}
+
+export default function ShowsPage() {
+  return (
+    <RequireAuth>
+      <ShowsPageContent />
     </RequireAuth>
   );
 }
