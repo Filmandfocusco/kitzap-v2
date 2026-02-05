@@ -17,10 +17,6 @@ export const AuthGuard = () => {
         return;
       }
 
-      if (!supabaseClient) {
-        return;
-      }
-
       const { data } = await supabaseClient.auth.getSession();
       if (!data.session && isMounted) {
         router.replace("/login");
